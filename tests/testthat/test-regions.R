@@ -123,11 +123,11 @@ test_that("Correct number of LGAs are returned for each State", {
   ss <- states()
   numLg <- as.integer(table(lgas_nigeria$state))
 
-  expect_equal(sum(numLg), 774L)
+  expect_identical(sum(numLg), 774L)
   expect_length(lgas(), 774L)
 
   for (i in seq_along(ss))
-    expect_equal(length(lgas(ss[i])), numLg[i], label = ss[i])
+    expect_identical(length(lgas(ss[i])), numLg[i], label = ss[i])
 
   expect_length(lgas(c("Fufore", "Demsa", "Fufore")), 3L)
 })
@@ -354,18 +354,18 @@ test_that("States can be identified in an object", {
   expect_length(bad, length(ss.bad))
   expect_length(has.na, length(ss.na))
   expect_length(good, 37L)
-  expect_equal(sum(good), 37L)
+  expect_identical(sum(good), 37L)
   expect_length(bad, 37L)
-  expect_equal(sum(bad), 34L)
+  expect_identical(sum(bad), 34L)
   expect_true(nas.but.good)
   expect_warning(is_state(ss.na), "Invalid entries were replaced with NAs")
   expect_length(has.na, 37)
-  expect_equal(sum(has.na), NA_integer_)
-  expect_equal(sum(has.na, na.rm = TRUE), 34L)
+  expect_identical(sum(has.na), NA_integer_)
+  expect_identical(sum(has.na, na.rm = TRUE), 34L)
   expect_true(anyNA(has.na))
-  expect_equal(sum(nas.but.good), 1L)
+  expect_identical(sum(nas.but.good), 1L)
   expect_length(nas.but.good, 1L)
-  expect_equal(sum(is.na(has.na)), length(ind.nas))
+  expect_identical(sum(is.na(has.na)), length(ind.nas))
 })
 
 test_that("Different representations of the FCT are handled", {
