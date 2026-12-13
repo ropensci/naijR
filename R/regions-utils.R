@@ -63,6 +63,25 @@ get_all_states <- function(named = TRUE)
 
 
 
+# Notifies the user on the use of the word "Abuja"
+.fix_abuja_mentions <- function(x) {
+  abujas <- which(x == "Abuja")
+  num.abuja <- length(abujas)
+  if (num.abuja) {
+    cli_warn(
+      "'Abuja' in position(s) {paste(abujas, collapse = ', ')}
+        is not a State. Use 'Federal Capital Territory' or 'FCT'"
+    )
+  }
+  if (!num.abuja || sum(!is_state(x)) > num.abuja) {
+    .warn_on_misspelling('state')
+  }
+  x
+}
+
+
+
+
 # For LGAs ----
 # Do not warn if this function is used inside a call to `fix_region`
 .is_nested_fix_dont_warn <- function() {

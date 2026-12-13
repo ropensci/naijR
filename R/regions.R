@@ -48,7 +48,8 @@ globalVariables(c("lgas_nigeria", "state", "lga"))
 #' elements. It works only for atomic vectors, throwing an error when this
 #' is not the case or when \code{NULL} is passed to it. This design decision
 #' was made to allow rapid iteration through data frames without interruption,
-#' since spelling mistakes tend to be common.
+#' since spelling mistakes tend to be common. The \code{"fct"} option
+#' represents the Federal Capital Territory (FCT).
 #'
 #' @examples
 #' states()  # lists names of all States
@@ -71,53 +72,42 @@ globalVariables(c("lgas_nigeria", "state", "lga"))
 #'
 #' @importFrom cli cli_abort
 #' @importFrom cli cli_warn
+#' @importFrom rlang arg_match0
+#' @importFrom rlang check_bool
+#' @importFrom rlang is_missing
+#' @importFrom rlang is_null
+#' @importFrom rlang is_string
 #'
 #' @export
 states <- function(states, gpz = NULL, all = TRUE, warn = TRUE)
 {
-  assert_logical_arg(all)
-  assert_logical_arg(warn)
   state.list <- get_all_states()
   localGpz <- names(state.list)
-  if (!missing(states) && is.character(states)) {
-    if (length(states) == 1L && (states %in% localGpz)) {
-      cli_abort("'{states}' represents a geopolitical zone, not a State.
-                Use the `gpz` argument to get the relevant States")
+  if (!is_null(gpz)) {
+    gpz <- arg_match0(tolower(gpz), localGpz)
+  }
+  check_bool(all)
+  check_bool(warn)
+  if (is_missing(states)) {
+    if (!is_null(gpz)) {
+      gpz <- tolower(gsub("\\s+", "", gpz))
+      state.list <- state.list[gpz]
     }
-    num.missed <- sum(!is_state(states))
-    if (num.missed) {
-      if (warn && isFALSE(.is_nested_fix_dont_warn())) {
-        abujas <- which(states == "Abuja")
-        num.abuja <- length(abujas)
-        if (num.abuja) {
-          cli_warn(
-            "'Abuja' in position(s) {paste(abujas, collapse = ', ')}
-             is not a State. Use 'Federal Capital Territory' or 'FCT'"
-          )
-        }
-        if (!num.abuja || num.missed > num.abuja) {
-          .warn_on_misspelling('state')
-        }
-      }
+    if (!all) {
+      state.list$fct <- NULL
     }
-    return(new_states(states))
-  }
-  if (!all) {
-    state.list$fct <- NULL
-  }
-  if (!is.null(gpz) && missing(states)) {
-    if (!is.character(gpz)) {
-      cli_abort("argument 'gpz' is not of type 'character'")
+    ss <- as.vector(unlist(state.list), mode = 'character')
+    if (is_null(gpz)) {
+      ss <- sort(ss)
     }
-    gpz <- tolower(gsub("\\s+", "", gpz))
-    x <- match.arg(gpz, localGpz, several.ok = TRUE)
-    state.list <- state.list[x]
+    return(new_states(ss))
   }
-  ss <- as.vector(unlist(state.list), mode = 'character')
-  if (is.null(gpz)) {
-    ss <- sort(ss)
+  if (sum(!is_state(states))) {
+    if (warn && isFALSE(.is_nested_fix_dont_warn())) {
+      states <- .fix_abuja_mentions(states)
+    }
   }
-  new_states(ss)
+  new_states(states)
 }
 
 

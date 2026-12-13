@@ -81,7 +81,8 @@ such as \code{base::all} or \code{base::any} should be used (see examples).
 elements. It works only for atomic vectors, throwing an error when this
 is not the case or when \code{NULL} is passed to it. This design decision
 was made to allow rapid iteration through data frames without interruption,
-since spelling mistakes tend to be common.
+since spelling mistakes tend to be common. The \code{"fct"} option
+represents the Federal Capital Territory (FCT).
 }
 \examples{
 states()  # lists names of all States
