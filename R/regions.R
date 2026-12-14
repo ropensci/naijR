@@ -70,8 +70,6 @@ globalVariables(c("lgas_nigeria", "state", "lga"))
 #' as_lga("Michika")
 #' }
 #'
-#' @importFrom cli cli_abort
-#' @importFrom cli cli_warn
 #' @importFrom rlang arg_match0
 #' @importFrom rlang check_bool
 #' @importFrom rlang is_missing
@@ -221,38 +219,35 @@ as_state <- function(x)
 #'
 #' @importFrom cli cli_abort
 #' @importFrom cli cli_warn
+#' @importFrom rlang are_na
+#' @importFrom rlang check_bool
+#' @importFrom rlang current_env
+#' @importFrom rlang is_false
+#' @importFrom rlang is_string
 #' @importFrom utils data
 #'
 #' @export
 lgas <- function(region = NA_character_, strict = FALSE, warn = TRUE) {
-  data("lgas_nigeria", package = "naijR", envir = environment(),verbose = FALSE)
-  if (is.factor(region)) { # TODO: Perhaps implement methods.
-    region <- as.character(region)
-  }
-  if (!is.character(region)) {
-    cli_abort("Expected an object of type 'character'")
-  }
+  data("lgas_nigeria", package = "naijR", envir = current_env(),verbose = FALSE)
+  region <- .valid_region_arg(region)
+  check_bool(strict)
+  check_bool(warn)
   if (strict) {
     .assert_lga_state_synonyms(region)
   }
-  if (length(region) == 1L && is.na(region)) {
-    lgvec <- sort(lgas_nigeria$lga)
-    return(new_lgas(lgvec))
+  if (all(are_na(region))) {
+    return(new_lgas(sort(lgas_nigeria$lga)))
   }
   lst <- region
   if (all(is_state(region)) && !strict) {
-    lst <- lapply(region, .extract_state_lgas, mydata = lgas_nigeria)
-    names(lst) <- region
-    if (length(region) == 1L) {
-      lst <- sort(unname(unlist(lst)))
-    }
+    lst <- .list_lga_by_states(region)
   }
   else if (all(is_lga(region))) {
-    lst <- .warn_lga_shared_by_states(region)
+    lst <- .lga_shared_by_states(region)
     region <- NULL
   }
   else if (.has_misspelt_lgas(region)) {
-    if (warn && isFALSE(.is_nested_fix_dont_warn())) {
+    if (warn && is_false(.is_nested_fix_dont_warn())) {
       .warn_on_misspelling('lga')
     }
     region <- NULL
@@ -260,49 +255,12 @@ lgas <- function(region = NA_character_, strict = FALSE, warn = TRUE) {
   else if (.all_are_not_lgas(region)) {
     cli_abort("None of the items is a valid LGA")
   }
-  if (inherits(lst, "list")) {
-   lst <-  lapply(lst, sort)
-   lst <- lst[sort(names(lst))]
-  }
+  lst <- .sort_lgas(lst, state = region)
   obj <- new_lgas(lst)
   attr(obj, which = "State") <- region
   obj
 }
 
-
-
-
-.assert_lga_state_synonyms <- function(x) {
-  nosynonym <- !(x %in% lgas_like_states())
-  if (any(nosynonym)) {
-    nouns <- paste(x[nosynonym], collapse = ", ")
-    verb <- sprintf(ngettext(sum(nosynonym), "is %s", "are %ss"), "no LGA")
-    cli_abort("There {verb} {nouns} sharing State names")
-  }
-}
-
-.warn_lga_shared_by_states <- function(x) {
-  state_by_lga <- .list_states_by_lga(x)
-  state_by_lga.names <- names(state_by_lga)
-  num_states <- vapply(state_by_lga, length, integer(1))
-  if (any(num_states > 1L)) {
-    multi <- which(num_states > 1L)
-    for (elem in multi) {
-      statenames <- state_by_lga[[elem]]
-      nm <- state_by_lga.names[elem]
-      statetxt <- paste(statenames, collapse = ", ")
-      cli_warn("'{nm}' LGA is found in {length(statenames)} States: {statetxt}")
-    }
-  }
-  state_by_lga.names
-}
-
-
-# Used as a mapping function within `lgas()`
-.extract_state_lgas <- function(states, mydata) {
-  index <- mydata$state %in% states
-  mydata$lga[index]
-}
 
 
 
