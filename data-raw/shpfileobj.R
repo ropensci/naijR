@@ -46,7 +46,7 @@ local({
       return(NULL)
     
     mismatched <- setdiff(pkglga, splga)
-    attr(mismatched, "incorrect") <- setdiff(splga, pkglga)
+    mismatched %@% "incorrect" <- setdiff(splga, pkglga)
     mismatched
   }
   
@@ -284,7 +284,7 @@ local({
   
   for (state in names(scan.result)) {
     newies <- scan.result[[state]]
-    oldies <- attr(newies, "incorrect")
+    oldies <- newies %@% "incorrect"
     
     if (is_null(newies)) {
       cli_inform("Skipping {state}")
@@ -299,8 +299,8 @@ local({
       if (!length(old)) {
         cli_inform("* Could not apply '{new}'")
         remnant <- c(remnant, new)
-        currentAttr <- attr(remnant, "State")
-        attr(remnant, 'State') <- c(currentAttr, state)
+        currentAttr <- remnant %@% "State"
+        remnant %@% 'State' <- c(currentAttr, state)
         next
       }
       

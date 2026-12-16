@@ -23,6 +23,8 @@
 #' \code{State} attribute.
 #' 
 #' @importFrom cli cli_abort
+#' @importFrom rlang %@%
+#' @importFrom rlang %@%<-
 #' @importFrom rlang is_null
 #' @importFrom utils menu
 #' 
@@ -45,7 +47,7 @@ disambiguate_lga <- function(lga, state = NULL, ...)
   if (length(lga) > 1L) {
     cli_abort("Disambiguation is only done for objects with one element")
   }
-  lgattr <- attr(lga, "State")
+  lgattr <- lga %@% "State"
   
   if (is_null(state)) {
     if (!interactive()) {
@@ -58,7 +60,7 @@ disambiguate_lga <- function(lga, state = NULL, ...)
       state <- lgattr[opt]
     }
   }
-  attr(lga, "State") <- state
+  lga %@% "State" <- state
   if (isFALSE(.lga_state_is_valid(lga))) {
     cli_abort("{as.character(lga)} LGA is not in {state} State")
   }
@@ -70,18 +72,26 @@ interactive <- NULL
 
 
 
-## Checks whether the 'State' attribute of and lgas object is actually
+## Checks whether the 'State' attribute of an lgas object is actually
 ## the correct one for that LGA. This function is provided for cases
 ## where a State attribute is wrongfully enforced on a LGA name. This
 ## could happen inadvertently when implementing some of these functions.
+## Note that when no `State` attribute exists, the function will return
+## `logical(0)` which will always evaluate to `FALSE` in a conditional
+## check with base::isFALSE (or rlang::is_false) and the counterpart.
+## However, with a negation operator (i.e. `!`) it still evaluates to 
+# `logical(0)`.
+#' @importFrom rlang %@%
+#' @importFrom rlang current_env
 .lga_state_is_valid <- function(x)
 {
   stopifnot(exprs = {
     is_lga(x)
     length(x) == 1L
   })
+  # data("lgas_nigeria", envir = current_env())
   lgastr <- as.character(x)
-  s <- attr(x, "State")
+  s <- x %@% "State"
   lga.states <- lgas_nigeria$state[lgas_nigeria$lga == lgastr]
   s %in% lga.states
 }

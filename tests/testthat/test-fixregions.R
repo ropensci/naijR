@@ -79,7 +79,7 @@ test_that("various cases for fixing state names", {
   expect_identical(
     fix_region(states(c(fct_full, fct_abbr)))[2], states(fct_full)
   )
-  expect_identical(fix_region(states(fct_abbr, "Kano"))[1], states(fct_abbr))
+  expect_identical(fix_region(states(c(fct_abbr, "Kano")))[1], states(fct_abbr))
   # Check various cases for testing States (quirks have been identified)
   # These apply to automatic fixes where the mistakes can be handled by
   # partial matching using the default settings in the package.

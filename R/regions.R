@@ -219,6 +219,7 @@ as_state <- function(x)
 #'
 #' @importFrom cli cli_abort
 #' @importFrom cli cli_warn
+#' @importFrom rlang %@%<-
 #' @importFrom rlang are_na
 #' @importFrom rlang check_bool
 #' @importFrom rlang current_env
@@ -257,7 +258,7 @@ lgas <- function(region = NA_character_, strict = FALSE, warn = TRUE) {
   }
   lst <- .sort_lgas(lst, state = region)
   obj <- new_lgas(lst)
-  attr(obj, which = "State") <- region
+  obj %@% "State" <- region
   obj
 }
 
@@ -473,6 +474,7 @@ na.exclude.lgas <- function(object, ...)
 
 
 
+#' @importFrom rlang %@%<-
 #' @importFrom stats na.exclude
 .excluderForNas <- function(obj, regiontype = c("states", "lgas"), ...) {
   regiontype <- match.arg(regiontype)
@@ -481,6 +483,6 @@ na.exclude.lgas <- function(object, ...)
   constructor <- paste("new", regiontype, sep = "_")
   obj <- do.call(constructor, args = list(x = obj))
   class(obj) <- c(class(obj.attrs$na.action), class(obj))
-  attr(obj, "na.action") <- obj.attrs$na.action
+  obj %@% "na.action" <- obj.attrs$na.action
   obj
   }
