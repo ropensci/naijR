@@ -13,33 +13,24 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
-## Class names commonly used in this script
-st.cl <- "states"
-lg.cl <- "lgas"
-reg.cl <- "regions"
-
 ## ---- State related tests ----
 test_that("input is validated", {
   gpz.no.char <- "argument 'gpz' is not of type 'character'"
   all.no.lgl <- "'all' should be TRUE/FALSE"
   wrn.no.lgl <- "'warn' should be TRUE/FALSE"
 
-  expect_error(states(gpz = 99), gpz.no.char)
-  expect_error(states(gpz = NA), gpz.no.char)
-  expect_error(states(gpz = "gpz"))
-  expect_error(states(all = 99), all.no.lgl)
-  expect_error(states(all = NULL), all.no.lgl)
-  expect_error(states(all = NA), all.no.lgl)
-  expect_error(states(all = "n"), all.no.lgl)
-  expect_error(states(warn = 88), wrn.no.lgl)
-  expect_error(states(warn = "full"), wrn.no.lgl)
-  expect_error(states(warn = NA), wrn.no.lgl)
-  expect_error(states(warn = NULL), wrn.no.lgl)
-  expect_error(states("sw"),
-               "'sw' represents a geopolitical zone, not a State")
+  expect_snapshot(states(gpz = 99), error = TRUE)
+  expect_snapshot(states(gpz = NA), error = TRUE)
+  expect_snapshot(states(gpz = "gpz"), error = TRUE)
+  expect_snapshot(states(all = 99), error = TRUE)
+  expect_snapshot(states(all = NULL), error = TRUE)
+  expect_snapshot(states(all = NA), error = TRUE)
+  expect_snapshot(states(all = "n"), error = TRUE)
+  expect_snapshot(states(warn = 88), error = TRUE)
+  expect_snapshot(states(warn = "full"), error = TRUE)
+  expect_snapshot(states(warn = NA), error = TRUE)
+  expect_snapshot(states(warn = NULL), error = TRUE)
 })
-
-
 
 
 test_that("'states' object is properly constructed", {
@@ -56,18 +47,12 @@ test_that("'states' object is properly constructed", {
 })
 
 
-
 test_that("FCT can be selectively removed", {
-  allstates <- states()
-  notall <- states(all = FALSE)
-  fct <- "Federal Capital Territory"
-
-  expect_length(notall, 36L)
-  expect_length(allstates, 37L)
-  expect_true(fct %in% allstates)
-  expect_false(fct %in% notall)
+  expect_length(states(), 37L)
+  expect_length(states(all = FALSE), 36L)
+  expect_true("Federal Capital Territory" %in% states())
+  expect_false("Federal Capital Territory" %in% states(all = FALSE))
 })
-
 
 
 test_that("printout is correct", {
@@ -78,6 +63,13 @@ test_that("printout is correct", {
   expect_warning(states(c("Avia", "Dalta", "Keduna", "Dulta")))
 })
 
+
+test_that("Geopolitical zones are extracted correctly", {
+  expect_s3_class(states(gpz = "ne"), "states")
+  expect_s3_class(states(gpz = "SE"), "states")
+  expect_s3_class(states(gpz = "Se"), "states")
+  expect_snapshot(states(gpz = "South-East"), error = TRUE)
+})
 
 ## ---- LGA related tests ----
 
@@ -123,11 +115,11 @@ test_that("Correct number of LGAs are returned for each State", {
   ss <- states()
   numLg <- as.integer(table(lgas_nigeria$state))
 
-  expect_equal(sum(numLg), 774L)
+  expect_identical(sum(numLg), 774L)
   expect_length(lgas(), 774L)
 
   for (i in seq_along(ss))
-    expect_equal(length(lgas(ss[i])), numLg[i], label = ss[i])
+    expect_identical(length(lgas(ss[i])), numLg[i], label = ss[i])
 
   expect_length(lgas(c("Fufore", "Demsa", "Fufore")), 3L)
 })
@@ -174,10 +166,10 @@ test_that("objects can be concatenated", {
   state.combo <- c(se, ss)
   lga.combo <- c(lgas("Sokoto"), lgas("Kebbi"))
 
-  expect_s3_class(state.combo, st.cl)
-  expect_s3_class(state.combo, reg.cl)
-  expect_s3_class(lga.combo, lg.cl)
-  expect_s3_class(lga.combo, reg.cl)
+  expect_s3_class(state.combo, "states")
+  expect_s3_class(state.combo, "regions")
+  expect_s3_class(lga.combo, "lgas")
+  expect_s3_class(lga.combo, "regions")
 })
 
 test_that("'regions' objects can be subset/indexed into", {
@@ -188,17 +180,17 @@ test_that("'regions' objects can be subset/indexed into", {
   three.states <- ne[c(4, 2)]
   four.lgas <- oslg[1:4]
 
-  expect_s3_class(bo, st.cl)
-  expect_s3_class(bo, reg.cl)
+  expect_s3_class(bo, "states")
+  expect_s3_class(bo, "regions")
   expect_s3_class(bo, "character")
-  expect_s3_class(egb, lg.cl)
-  expect_s3_class(egb, reg.cl)
+  expect_s3_class(egb, "lgas")
+  expect_s3_class(egb, "regions")
   expect_s3_class(egb, "character")
-  expect_s3_class(three.states, st.cl)
-  expect_s3_class(three.states, reg.cl)
+  expect_s3_class(three.states, "states")
+  expect_s3_class(three.states, "regions")
   expect_s3_class(three.states, "character")
-  expect_s3_class(four.lgas, lg.cl)
-  expect_s3_class(four.lgas, reg.cl)
+  expect_s3_class(four.lgas, "lgas")
+  expect_s3_class(four.lgas, "regions")
   expect_s3_class(four.lgas, "character")
 })
 
@@ -244,19 +236,15 @@ test_that("Warning is issued when 'Abuja' is used as a State", {
 })
 
 test_that("State names shared with LGAs can be coerced into 'lgas' objects", {
-  lgaclass <- "lgas"
-  
-  expect_s3_class(as_lga("Bauchi"), lgaclass)
-  expect_s3_class(as_lga("Gombe"), lgaclass)
+  expect_s3_class(as_lga("Bauchi"), "lgas")
+  expect_s3_class(as_lga("Gombe"), "lgas")
 })
 
 
 test_that("LGA names shared with States can be coerced into 'states' objects", {
-  stateclass <- "states"
-  
-  expect_s3_class(as_state("Kogi"), stateclass)
-  expect_s3_class(as_state("Ebonyi"), stateclass)
-  # expect_s3_class(as_state(factor("Kogi")), stateclass)
+  expect_s3_class(as_state("Kogi"), "states")
+  expect_s3_class(as_state("Ebonyi"), "states")
+  # expect_s3_class(as_state(factor("Kogi")), "states")
 })
 
 test_that("Regions without synonyms are not treated after validation", {
@@ -354,18 +342,18 @@ test_that("States can be identified in an object", {
   expect_length(bad, length(ss.bad))
   expect_length(has.na, length(ss.na))
   expect_length(good, 37L)
-  expect_equal(sum(good), 37L)
+  expect_identical(sum(good), 37L)
   expect_length(bad, 37L)
-  expect_equal(sum(bad), 34L)
+  expect_identical(sum(bad), 34L)
   expect_true(nas.but.good)
   expect_warning(is_state(ss.na), "Invalid entries were replaced with NAs")
   expect_length(has.na, 37)
-  expect_equal(sum(has.na), NA_integer_)
-  expect_equal(sum(has.na, na.rm = TRUE), 34L)
+  expect_identical(sum(has.na), NA_integer_)
+  expect_identical(sum(has.na, na.rm = TRUE), 34L)
   expect_true(anyNA(has.na))
-  expect_equal(sum(nas.but.good), 1L)
+  expect_identical(sum(nas.but.good), 1L)
   expect_length(nas.but.good, 1L)
-  expect_equal(sum(is.na(has.na)), length(ind.nas))
+  expect_identical(sum(is.na(has.na)), length(ind.nas))
 })
 
 test_that("Different representations of the FCT are handled", {

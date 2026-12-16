@@ -1,3 +1,91 @@
+# input is validated
+
+    Code
+      states(gpz = 99)
+    Condition
+      Error in `states()`:
+      ! `tolower(gpz)` must be one of "fct", "nc", "ne", "nw", "se", "ss", or "sw", not "99".
+
+---
+
+    Code
+      states(gpz = NA)
+    Condition
+      Error in `states()`:
+      ! `tolower(gpz)` must be a single string, not a character `NA`.
+
+---
+
+    Code
+      states(gpz = "gpz")
+    Condition
+      Error in `states()`:
+      ! `tolower(gpz)` must be one of "fct", "nc", "ne", "nw", "se", "ss", or "sw", not "gpz".
+
+---
+
+    Code
+      states(all = 99)
+    Condition
+      Error in `states()`:
+      ! `all` must be `TRUE` or `FALSE`, not the number 99.
+
+---
+
+    Code
+      states(all = NULL)
+    Condition
+      Error in `states()`:
+      ! `all` must be `TRUE` or `FALSE`, not `NULL`.
+
+---
+
+    Code
+      states(all = NA)
+    Condition
+      Error in `states()`:
+      ! `all` must be `TRUE` or `FALSE`, not `NA`.
+
+---
+
+    Code
+      states(all = "n")
+    Condition
+      Error in `states()`:
+      ! `all` must be `TRUE` or `FALSE`, not the string "n".
+
+---
+
+    Code
+      states(warn = 88)
+    Condition
+      Error in `states()`:
+      ! `warn` must be `TRUE` or `FALSE`, not the number 88.
+
+---
+
+    Code
+      states(warn = "full")
+    Condition
+      Error in `states()`:
+      ! `warn` must be `TRUE` or `FALSE`, not the string "full".
+
+---
+
+    Code
+      states(warn = NA)
+    Condition
+      Error in `states()`:
+      ! `warn` must be `TRUE` or `FALSE`, not `NA`.
+
+---
+
+    Code
+      states(warn = NULL)
+    Condition
+      Error in `states()`:
+      ! `warn` must be `TRUE` or `FALSE`, not `NULL`.
+
 # printout is correct
 
     Code
@@ -77,6 +165,14 @@
       * Dalta
       * Dulta
       * Keduna 
+
+# Geopolitical zones are extracted correctly
+
+    Code
+      states(gpz = "South-East")
+    Condition
+      Error in `states()`:
+      ! `tolower(gpz)` must be one of "fct", "nc", "ne", "nw", "se", "ss", or "sw", not "south-east".
 
 # printout for LGAs is correct
 

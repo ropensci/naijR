@@ -39,7 +39,7 @@ fix_region <- function(x, ...)
 
 
 #' @rdname fix_region
-#' 
+#' @importFrom rlang %@%
 #' @export
 fix_region.states <- function(x, ...)
 { 
@@ -59,7 +59,7 @@ fix_region.states <- function(x, ...)
     ss <- sub(fullFCT, abbrFCT, ss)
   }
   out <- .fix_region_internal(x, ss)
-  nofix <- attr(out, "misspelt")
+  nofix <- out %@% "misspelt"
   if (length(nofix)) {
     commasep <- paste(nofix, collapse = ", ")
     cli::cli_abort("The following are not States: {commasep}")

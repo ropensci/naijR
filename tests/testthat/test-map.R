@@ -48,7 +48,7 @@ test_that("National outline map is plotted", {
 test_that("Geo-political Zones are plotted", {
   sw <- map_ng(region = states(gpz = 'sw'), plot = FALSE)
   
-  expect_equal(nrow(sw), 6L)
+  expect_identical(nrow(sw), 6L)
   expect_identical(sw$admin1Name, 
                    c("Ekiti", "Lagos", "Ogun", "Ondo", "Osun", "Oyo"))
 })

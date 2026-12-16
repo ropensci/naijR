@@ -168,6 +168,8 @@
 
 
 #' @import mapdata 
+#' @importFrom rlang %@%
+#' @importFrom rlang %@%<-
 #' @importFrom sf st_as_sf
 .get_map_data.default <- function(x) 
 {
@@ -180,10 +182,10 @@
     map.data <- 
       maps::map("mapdata::worldHires", "Nigeria", plot = FALSE, fill = TRUE)
     map.data <- sf::st_as_sf(map.data)
-    old.geom.name <- attr(map.data, "sf_column")
+    old.geom.name <-map.data %@% "sf_column"
     pos <- match(old.geom.name, names(map.data))
     names(map.data)[pos] <- "geometry"
-    attr(map.data, "sf_column") <- "geometry"
+    map.data %@% "sf_column" <- "geometry"
     return(map.data)
   }
   region.data <- lgas(x)
@@ -196,10 +198,10 @@
 
 
 
-
+#' @importFrom rlang %@%
 .get_map_data.lgas <- function(x)
 {
-  statename <- attr(x, 'State')
+  statename <- x %@% 'State'
   full.spo <- .get_shpfileprop_element(x, "spatialObject")
   if (isFALSE(is.null(statename))) {
     statelgas <- lgas(statename)
@@ -243,6 +245,7 @@
 # @param spatialobject The spatialObject, which originally is an element
 # of the ShapefileProps objects loaded by the package
 # @param regions A regions object e.g. states, lgas
+#' @importFrom rlang %@%
 .subset_spatial_by_region <- function(spatialobject, regions) 
 {
   stopifnot(exprs = {
@@ -252,7 +255,7 @@
   # Because of duplicated LGA names, when dealing with an `lgas` object
   # first subset the spatial object by its State
   if (inherits(regions, "lgas")) {
-    state <- attr(regions, "State")
+    state <- regions %@% "State"
     spatialobject <- spatialobject[spatialobject$STATE == state, ]
   }
   reg.rgx <- paste0(regions, collapse = "|")
